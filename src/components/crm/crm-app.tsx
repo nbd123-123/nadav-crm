@@ -1,11 +1,11 @@
 "use client";
 
-import { Kanban, LayoutDashboard, Plus, Users } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { CloudCheck, Kanban, LayoutDashboard, LoaderCircle, Plus, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { todayIL } from "@/lib/crm/dates";
-import { createClient } from "@/lib/supabase/client";
-import { DOMAINS, DOMAIN_LABEL, type Contact, type Domain } from "@/lib/crm/types";
+import { addContact, importContacts, moveStage, removeContact, updateContact } from "@/lib/crm/store";
+import { DOMAINS, DOMAIN_LABEL, STAGE_LABEL, type Contact, type Domain, type Stage } from "@/lib/crm/types";
+import type { Connection } from "@/lib/github/repo-file";
 import { BackupMenu } from "./backup-menu";
 import { Board } from "./board";
 import { ContactDialog } from "./contact-dialog";
@@ -20,18 +20,24 @@ const VIEWS: { id: View; label: string; Icon: typeof Users }[] = [
   { id: "list", label: "לקוחות", Icon: Users },
 ];
 
+type Props = { conn: Connection; onDisconnect: (reason?: string) => void };
+
 /** App shell: domain switch, view tabs (bottom bar on the phone), and the contact dialog. */
-export function CrmApp() {
-  const crm = useContacts();
-  const router = useRouter();
+export function CrmApp({ conn, onDisconnect }: Props) {
+  const crm = useContacts(conn);
   const [domain, setDomain] = useDomain();
   const [view, setView] = useState<View>("home");
   const [editing, setEditing] = useState<Contact | null | "new">(null);
   const today = todayIL();
   const contacts = useMemo(() => crm.contacts.filter((c) => c.domain === domain), [crm.contacts, domain]);
 
-  const signOut = async () => { await createClient().auth.signOut(); router.replace("/login"); router.refresh(); };
   const open = (c: Contact) => setEditing(c);
+  const nameOf = (id: string) => crm.contacts.find((c) => c.id === id)?.name ?? "";
+  const move = (id: string, stage: Stage) => void crm.mutate(moveStage(id, stage), `${nameOf(id)} → ${STAGE_LABEL[stage]}`);
+
+  useEffect(() => {
+    if (crm.error?.kind === "auth") onDisconnect(crm.error.message); // revoked or expired token: ask for a new one
+  }, [crm.error, onDisconnect]);
 
   return (
     <div data-domain={domain} className="min-h-dvh pb-40 sm:pb-24 lg:pb-8">
@@ -56,18 +62,29 @@ export function CrmApp() {
           </nav>
           <div className="ms-auto flex items-center gap-1">
             <button onClick={() => setEditing("new")} className="btn-primary hidden sm:inline-flex"><Plus className="size-4" /> ליד חדש</button>
-            <BackupMenu all={crm.contacts} domain={domain} onImport={crm.importMany} onSignOut={signOut} />
+            <span className="px-1 text-muted" title={crm.saving ? "שומר..." : "נשמר ב-GitHub"} aria-live="polite">
+              {crm.saving ? <LoaderCircle className="size-4 animate-spin" /> : <CloudCheck className="size-4" />}
+            </span>
+            <BackupMenu all={crm.contacts} domain={domain}
+              onImport={(rows) => crm.mutate(importContacts(rows), `ייבוא ${rows.length} רשומות`)}
+              onDisconnect={() => confirm("לנתק את המכשיר? תצטרך להדביק שוב את המפתח.") && onDisconnect()} />
           </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-[1400px] px-4 py-5">
+        {crm.error && crm.error.kind !== "auth" && (
+          <div className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-red-50 p-3 text-sm text-bad">
+            {crm.error.message}
+            <button className="btn-ghost shrink-0" onClick={() => void crm.reload()}>נסה שוב</button>
+          </div>
+        )}
         {crm.loading ? (
           <p className="py-20 text-center text-muted">טוען...</p>
         ) : view === "home" ? (
           <Dashboard domain={domain} contacts={contacts} today={today} onOpen={open} />
         ) : view === "board" ? (
-          <Board contacts={contacts} today={today} onOpen={open} onMove={crm.moveStage} />
+          <Board contacts={contacts} today={today} onOpen={open} onMove={move} />
         ) : (
           <ContactList domain={domain} contacts={contacts} today={today} onOpen={open} />
         )}
@@ -92,8 +109,11 @@ export function CrmApp() {
         domain={domain}
         contact={editing === "new" ? null : editing}
         onClose={() => setEditing(null)}
-        onSave={(input) => (editing && editing !== "new" ? crm.update(editing.id, input) : crm.create(input))}
-        onDelete={crm.remove}
+        onSave={(input) =>
+          editing && editing !== "new"
+            ? crm.mutate(updateContact(editing.id, input), `עדכון ${input.name}`)
+            : crm.mutate(addContact(crypto.randomUUID(), input), `ליד חדש: ${input.name}`)}
+        onDelete={(id) => crm.mutate(removeContact(id), `מחיקת ${nameOf(id)}`)}
       />
     </div>
   );

@@ -2,10 +2,14 @@
 import { backupSchema, type Backup } from "./schema";
 import { DOMAIN_LABEL, SOURCE_LABEL, STAGE_LABEL, type Contact } from "./types";
 
+/** The backup object. The data file in the GitHub repo has this same shape, so it is itself a backup. */
+export function toBackup(contacts: Contact[], now: Date = new Date()): Backup {
+  return { format: "nadav-crm", version: 1, exported_at: now.toISOString(), contacts };
+}
+
 /** Full backup of every domain, restorable with parseBackup. */
 export function toBackupJson(contacts: Contact[], now: Date = new Date()): string {
-  const backup: Backup = { format: "nadav-crm", version: 1, exported_at: now.toISOString(), contacts };
-  return JSON.stringify(backup, null, 2);
+  return JSON.stringify(toBackup(contacts, now), null, 2);
 }
 
 /** Parse and validate a backup file. Throws a Hebrew message when the file is not a valid backup. */

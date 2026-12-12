@@ -3,12 +3,14 @@ import { Heebo } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 
+const base = process.env.PAGES_BASE_PATH ?? "";
 const heebo = Heebo({ subsets: ["hebrew", "latin"], variable: "--font-heebo" });
 
 export const metadata: Metadata = {
   title: "CRM | נדב",
   description: "ניהול לידים ועסקאות: פיתוח וצילום",
-  manifest: "/manifest.webmanifest",
+  manifest: `${base}/manifest.webmanifest`,
+  icons: { icon: `${base}/icon.svg`, apple: `${base}/icon.svg` },
   appleWebApp: { capable: true, title: "CRM", statusBarStyle: "default" },
   robots: { index: false, follow: false },
 };

@@ -1,7 +1,8 @@
 "use client";
 
-import { Trash2, X } from "lucide-react";
+import { ClipboardPaste, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { parsePastedLead } from "@/lib/crm/paste-lead";
 import { SOURCES, SOURCE_LABEL, STAGES, STAGE_LABEL, type Contact, type ContactInput, type Domain } from "@/lib/crm/types";
 import { WhatsAppButton } from "./whatsapp-button";
 
@@ -23,15 +24,32 @@ export function ContactDialog({ open, domain, contact, onClose, onSave, onDelete
   const ref = useRef<HTMLDialogElement>(null);
   const [form, setForm] = useState<ContactInput>(empty(domain));
   const [busy, setBusy] = useState(false);
+  const [pasting, setPasting] = useState(false);
 
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
     if (open && !d.open) {
       setForm(contact ? { ...contact } : empty(domain));
+      setPasting(false);
       d.showModal();
     } else if (!open && d.open) d.close();
   }, [open, contact, domain]);
+
+  /** Fill the form from text pasted out of the website-form email. */
+  function fillFromPaste(text: string) {
+    const lead = parsePastedLead(text);
+    setForm((f) => ({
+      ...f,
+      name: lead.name || f.name,
+      phone: lead.phone || f.phone,
+      email: lead.email || f.email,
+      notes: lead.message || f.notes,
+      source: "website",
+      follow_up_on: f.follow_up_on ?? new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" }),
+    }));
+    setPasting(false);
+  }
 
   const set = <K extends keyof ContactInput>(key: K, value: ContactInput[K]) => setForm((f) => ({ ...f, [key]: value }));
 
@@ -64,8 +82,20 @@ export function ContactDialog({ open, domain, contact, onClose, onSave, onDelete
           <button type="button" onClick={onClose} className="btn-ghost p-2" aria-label="סגירה"><X className="size-5" /></button>
         </header>
 
-        <div className="grid flex-1 gap-4 overflow-y-auto p-5 sm:grid-cols-2">
-          <Field label="שם *" full><input className="field" required maxLength={120} value={form.name} onChange={(e) => set("name", e.target.value)} autoFocus={!contact} /></Field>
+        <div className="grid flex-1 content-start gap-4 overflow-y-auto p-5 sm:grid-cols-2">
+          {!contact && (pasting ? (
+            <label className="grid gap-1.5 text-sm font-medium sm:col-span-2">
+              הדבק כאן את המייל של הטופס מהאתר
+              <textarea className="field min-h-28" autoFocus placeholder="name / phone / email / message ..."
+                onPaste={(e) => { e.preventDefault(); fillFromPaste(e.clipboardData.getData("text")); }}
+                onBlur={(e) => e.target.value && fillFromPaste(e.target.value)} />
+            </label>
+          ) : (
+            <button type="button" onClick={() => setPasting(true)} className="btn border border-dashed border-line text-muted hover:bg-slate-50 sm:col-span-2">
+              <ClipboardPaste className="size-4" /> הדבקת ליד מהמייל
+            </button>
+          ))}
+          <Field label="שם *" full><input className="field" required maxLength={120} value={form.name} onChange={(e) => set("name", e.target.value)} autoFocus={!contact && !pasting} /></Field>
           <Field label="טלפון">
             <div className="flex gap-2">
               <input className="field" type="tel" dir="ltr" value={form.phone ?? ""} onChange={(e) => set("phone", e.target.value)} />

@@ -1,9 +1,6 @@
-import { CrmApp } from "@/components/crm/crm-app";
+import { Root } from "@/components/crm/root";
 
-// Per-user data behind sign-in: never prerender.
-export const dynamic = "force-dynamic";
-
-/** The whole CRM is one client screen; proxy.ts has already checked sign-in. */
+/** Static page; everything happens in the browser against the private GitHub data repo. */
 export default function Home() {
-  return <CrmApp />;
+  return <Root />;
 }

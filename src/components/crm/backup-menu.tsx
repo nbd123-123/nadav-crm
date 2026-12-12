@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, FileSpreadsheet, MoreVertical, LogOut, Upload } from "lucide-react";
+import { Download, FileSpreadsheet, MoreVertical, Unplug, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { importPlan, parseBackup, toBackupJson, toCsv } from "@/lib/crm/backup";
@@ -11,11 +11,11 @@ type Props = {
   all: Contact[];
   domain: Domain;
   onImport: (rows: Contact[]) => Promise<boolean>;
-  onSignOut: () => void;
+  onDisconnect: () => void;
 };
 
-/** Export (JSON backup of everything, CSV of this domain), import of a JSON backup, sign-out. */
-export function BackupMenu({ all, domain, onImport, onSignOut }: Props) {
+/** Export (JSON backup of everything, CSV of this domain), import of a JSON backup, disconnect this device. */
+export function BackupMenu({ all, domain, onImport, onDisconnect }: Props) {
   const [open, setOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -52,7 +52,7 @@ export function BackupMenu({ all, domain, onImport, onSignOut }: Props) {
             <button className={item} onClick={exportCsv}><FileSpreadsheet className="size-4" /> ייצוא {DOMAIN_LABEL[domain]} לאקסל (CSV)</button>
             <button className={item} onClick={() => { setOpen(false); fileRef.current?.click(); }}><Upload className="size-4" /> ייבוא מגיבוי (JSON)</button>
             <hr className="my-1 border-line" />
-            <button className={item} onClick={onSignOut}><LogOut className="size-4" /> התנתקות</button>
+            <button className={item} onClick={() => { setOpen(false); onDisconnect(); }}><Unplug className="size-4" /> ניתוק המכשיר</button>
           </div>
         </>
       )}

@@ -1,36 +1,30 @@
 # nadav-crm
 
 CRM אישי ללידים ועסקאות משני אתרים: פיתוח (nadav-dev) וצילום (nadav-photography). עברית, RTL, עובד בטלפון ובמחשב.
+רץ כולו על GitHub: האפליקציה ב-GitHub Pages, הנתונים כקובץ `crm.json` בריפו הפרטי `nadav-crm-data`.
 העיצוב וההחלטות: [`docs/design.md`](docs/design.md).
 
 ## הקמה (פעם אחת)
 
-1. **Supabase**: פרויקט חדש (נפרד מ-TEEP). ב-SQL Editor מריצים את `supabase/migrations/0001_init.sql`.
-2. **Google login**: ב-Supabase → Authentication → Providers → Google, מדביקים Client ID ו-Secret מ-Google Cloud Console.
-   ב-URL Configuration מוסיפים את כתובת האתר ב-Vercel ואת `https://<האתר>/auth/callback`.
-3. **Vercel**: מייבאים את הריפו, ומגדירים את המשתנים מ-`.env.example`.
-4. נכנסים פעם ראשונה, מעתיקים את ה-User ID מ-Supabase → Authentication → Users ל-`LEAD_OWNER_ID`, ופורסים מחדש.
-5. **בטלפון**: פותחים את האתר ובוחרים "הוסף למסך הבית".
+1. **Pages**: בריפו הזה, Settings → Pages → Source: **GitHub Actions**. כל push ל-`main` מפרסם ל-`https://nbd123-123.github.io/nadav-crm/`.
+2. **מפתח גישה**: https://github.com/settings/personal-access-tokens/new
+   - Repository access: **Only select repositories** → `nadav-crm-data`
+   - Permissions → Repository → **Contents: Read and write**
+3. **בכל מכשיר**: פותחים את האתר, מדביקים את המפתח. בטלפון: "הוסף למסך הבית".
 
-## חיבור טופס באתר
+## לידים מהאתר
 
-בסוף שליחת הטופס הקיים (FormSubmit), שולחים גם:
+הטופס באתר שולח מייל (FormSubmit). ב"ליד חדש" לוחצים "הדבקת ליד מהמייל", מדביקים את תוכן המייל, בודקים ושומרים.
 
-```js
-fetch("https://<האתר-ב-Vercel>/api/leads", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ site: "dev", name, phone, email, message, _honey }), // site: "dev" או "photo"
-}).catch(() => {}); // המייל מ-FormSubmit הוא רשת הביטחון
-```
+## טלפון שאבד
 
-כתובת האתר צריכה להופיע ב-`LEAD_ALLOWED_ORIGINS`.
+GitHub → Settings → Developer settings → Fine-grained tokens → מוחקים את המפתח. יוצרים חדש למכשירים האחרים.
 
 ## פיתוח
 
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm test         # vitest
+npm test
 npm run lint && npm run build
 ```
