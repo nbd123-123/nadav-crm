@@ -4,6 +4,10 @@ CRM אישי ללידים ועסקאות משני אתרים: פיתוח (nadav-
 רץ כולו על GitHub: האפליקציה ב-GitHub Pages, הנתונים כקובץ `crm.json` בריפו הפרטי `nadav-crm-data`.
 העיצוב וההחלטות: [`docs/design.md`](docs/design.md).
 
+## הדגמה
+
+`https://nbd123-123.github.io/nadav-crm/demo/`: סימולציה עם נתונים בדויים, אפשר לשלוח לכל אחד. שום דבר לא נשמר.
+
 ## הקמה (פעם אחת)
 
 1. **Pages**: בריפו הזה, Settings → Pages → Source: **GitHub Actions**. כל push ל-`main` מפרסם ל-`https://nbd123-123.github.io/nadav-crm/`.

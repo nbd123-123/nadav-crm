@@ -13,6 +13,8 @@ type Props = {
   onClose: () => void;
   onSave: (input: ContactInput) => Promise<boolean>;
   onDelete: (id: string) => Promise<boolean>;
+  /** Demo tour only: fields being "typed" into the form from outside. */
+  draft?: Partial<ContactInput>;
 };
 
 const empty = (domain: Domain): ContactInput => ({
@@ -20,7 +22,7 @@ const empty = (domain: Domain): ContactInput => ({
 });
 
 /** Add / edit a contact. Full screen on the phone, a centred panel on desktop. */
-export function ContactDialog({ open, domain, contact, onClose, onSave, onDelete }: Props) {
+export function ContactDialog({ open, domain, contact, onClose, onSave, onDelete, draft }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [form, setForm] = useState<ContactInput>(empty(domain));
   const [busy, setBusy] = useState(false);
@@ -35,6 +37,10 @@ export function ContactDialog({ open, domain, contact, onClose, onSave, onDelete
       d.showModal();
     } else if (!open && d.open) d.close();
   }, [open, contact, domain]);
+
+  useEffect(() => {
+    if (open && draft) setForm((f) => ({ ...f, ...draft })); // eslint-disable-line react-hooks/set-state-in-effect -- mirrors the tour's typing
+  }, [open, draft]);
 
   /** Fill the form from text pasted out of the website-form email. */
   function fillFromPaste(text: string) {

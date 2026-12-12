@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatILS } from "@/lib/crm/money";
 import { STAGES, STAGE_LABEL, type Contact, type Stage } from "@/lib/crm/types";
 import { ContactCard } from "./contact-card";
@@ -10,11 +10,14 @@ type Props = {
   today: string;
   onOpen: (c: Contact) => void;
   onMove: (id: string, stage: Stage) => void;
+  /** Demo tour: which stage tab the phone layout should show. */
+  focusStage?: Stage;
 };
 
 /** Sales board. Desktop (lg+): six columns with drag and drop. Phone: one tab per stage, move from the card. */
-export function Board({ contacts, today, onOpen, onMove }: Props) {
+export function Board({ contacts, today, onOpen, onMove, focusStage }: Props) {
   const [tab, setTab] = useState<Stage>("new");
+  useEffect(() => { if (focusStage) setTab(focusStage); }, [focusStage]); // eslint-disable-line react-hooks/set-state-in-effect -- follows the tour
   const [over, setOver] = useState<Stage | null>(null);
   const byStage = (s: Stage) => contacts.filter((c) => c.stage === s);
   const total = (s: Stage) => byStage(s).reduce((sum, c) => sum + (c.amount ?? 0), 0);

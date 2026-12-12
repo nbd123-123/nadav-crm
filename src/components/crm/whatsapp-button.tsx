@@ -1,7 +1,13 @@
+"use client";
+
+import { useContext } from "react";
+import { toast } from "sonner";
 import { whatsappUrl } from "@/lib/crm/phone";
+import { DemoModeContext } from "./demo-context";
 
 /** Green WhatsApp button that opens a chat with the contact; disabled when the number is unusable. */
 export function WhatsAppButton({ phone, compact = false }: { phone: string | null; compact?: boolean }) {
+  const demo = useContext(DemoModeContext);
   const href = whatsappUrl(phone);
   const size = compact ? "size-8" : "h-9 px-3";
   const cls = `inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg text-sm font-medium ${size}`;
@@ -10,6 +16,14 @@ export function WhatsAppButton({ phone, compact = false }: { phone: string | nul
       <span className={`${cls} cursor-not-allowed bg-slate-100 text-slate-400`} title="אין מספר תקין">
         <WaIcon />{!compact && "וואטסאפ"}
       </span>
+    );
+  }
+  if (demo) {
+    return (
+      <button type="button" onClick={(e) => { e.stopPropagation(); toast("בגרסה האמיתית: נפתחת שיחת וואטסאפ עם הלקוח"); }}
+        className={`${cls} bg-[#25D366] text-white hover:bg-[#1ebe5b]`} aria-label="וואטסאפ (הדגמה)" title="וואטסאפ">
+        <WaIcon />{!compact && "וואטסאפ"}
+      </button>
     );
   }
   return (

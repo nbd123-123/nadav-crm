@@ -1,8 +1,10 @@
 "use client";
 
+import { useContext } from "react";
 import { formatILS } from "@/lib/crm/money";
 import { STAGES, STAGE_LABEL, type Contact, type Stage } from "@/lib/crm/types";
 import { FollowUpChip, TeepBadge } from "./badges";
+import { HighlightContext } from "./demo-context";
 import { WhatsAppButton } from "./whatsapp-button";
 
 type Props = {
@@ -16,6 +18,7 @@ type Props = {
 
 /** Compact deal card for the board and the "call today" list. */
 export function ContactCard({ contact: c, today, onOpen, onMove, draggable }: Props) {
+  const spotlight = useContext(HighlightContext) === c.id;
   return (
     <div
       role="button"
@@ -24,7 +27,7 @@ export function ContactCard({ contact: c, today, onOpen, onMove, draggable }: Pr
       onDragStart={(e) => { e.dataTransfer.setData("text/plain", c.id); e.dataTransfer.effectAllowed = "move"; }}
       onClick={() => onOpen(c)}
       onKeyDown={(e) => e.key === "Enter" && onOpen(c)}
-      className={`card block w-full p-3 text-start shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition hover:border-slate-300 ${draggable ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"}`}
+      className={`card block w-full p-3 text-start shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition hover:border-slate-300 ${draggable ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"} ${spotlight ? "spotlight" : ""}`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
