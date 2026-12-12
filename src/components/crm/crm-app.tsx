@@ -11,6 +11,7 @@ import { Board } from "./board";
 import { ContactDialog } from "./contact-dialog";
 import { ContactList } from "./contact-list";
 import { Dashboard } from "./dashboard";
+import { PairPhoneDialog } from "./pair-phone-dialog";
 import { useContacts } from "./use-contacts";
 
 type View = "home" | "board" | "list";
@@ -28,6 +29,7 @@ export function CrmApp({ conn, onDisconnect }: Props) {
   const [domain, setDomain] = useDomain();
   const [view, setView] = useState<View>("home");
   const [editing, setEditing] = useState<Contact | null | "new">(null);
+  const [pairing, setPairing] = useState(false);
   const today = todayIL();
   const contacts = useMemo(() => crm.contacts.filter((c) => c.domain === domain), [crm.contacts, domain]);
 
@@ -67,7 +69,8 @@ export function CrmApp({ conn, onDisconnect }: Props) {
             </span>
             <BackupMenu all={crm.contacts} domain={domain}
               onImport={(rows) => crm.mutate(importContacts(rows), `ייבוא ${rows.length} רשומות`)}
-              onDisconnect={() => confirm("לנתק את המכשיר? תצטרך להדביק שוב את המפתח.") && onDisconnect()} />
+              onDisconnect={() => confirm("לנתק את המכשיר? תצטרך להדביק שוב את המפתח.") && onDisconnect()}
+              onPairPhone={() => setPairing(true)} />
           </div>
         </div>
       </header>
@@ -103,6 +106,8 @@ export function CrmApp({ conn, onDisconnect }: Props) {
           </button>
         ))}
       </nav>
+
+      <PairPhoneDialog conn={conn} open={pairing} onClose={() => setPairing(false)} />
 
       <ContactDialog
         open={editing !== null}

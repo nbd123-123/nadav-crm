@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, FileSpreadsheet, MoreVertical, Unplug, Upload } from "lucide-react";
+import { Download, FileSpreadsheet, MoreVertical, QrCode, Unplug, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { importPlan, parseBackup, toBackupJson, toCsv } from "@/lib/crm/backup";
@@ -12,10 +12,11 @@ type Props = {
   domain: Domain;
   onImport: (rows: Contact[]) => Promise<boolean>;
   onDisconnect: () => void;
+  onPairPhone: () => void;
 };
 
 /** Export (JSON backup of everything, CSV of this domain), import of a JSON backup, disconnect this device. */
-export function BackupMenu({ all, domain, onImport, onDisconnect }: Props) {
+export function BackupMenu({ all, domain, onImport, onDisconnect, onPairPhone }: Props) {
   const [open, setOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -52,6 +53,7 @@ export function BackupMenu({ all, domain, onImport, onDisconnect }: Props) {
             <button className={item} onClick={exportCsv}><FileSpreadsheet className="size-4" /> ייצוא {DOMAIN_LABEL[domain]} לאקסל (CSV)</button>
             <button className={item} onClick={() => { setOpen(false); fileRef.current?.click(); }}><Upload className="size-4" /> ייבוא מגיבוי (JSON)</button>
             <hr className="my-1 border-line" />
+            <button className={item} onClick={() => { setOpen(false); onPairPhone(); }}><QrCode className="size-4" /> חיבור טלפון (קוד QR)</button>
             <button className={item} onClick={() => { setOpen(false); onDisconnect(); }}><Unplug className="size-4" /> ניתוק המכשיר</button>
           </div>
         </>

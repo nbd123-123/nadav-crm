@@ -10,7 +10,8 @@ CRM אישי ללידים ועסקאות משני אתרים: פיתוח (nadav-
 2. **מפתח גישה**: https://github.com/settings/personal-access-tokens/new
    - Repository access: **Only select repositories** → `nadav-crm-data`
    - Permissions → Repository → **Contents: Read and write**
-3. **בכל מכשיר**: פותחים את האתר, מדביקים את המפתח. בטלפון: "הוסף למסך הבית".
+3. **במחשב**: פותחים את האתר ומדביקים את המפתח.
+4. **בטלפון**: במחשב, תפריט ⋮ ← "חיבור טלפון", וסורקים את הקוד במצלמה של הטלפון. אחר כך: שיתוף ← "הוסף למסך הבית".
 
 ## לידים מהאתר
 
